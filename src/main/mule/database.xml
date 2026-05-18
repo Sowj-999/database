@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+	<configuration-properties doc:name="Configuration properties" doc:id="48a9ffba-f161-4331-998c-d5fea9cd35ea" file="D:\MuleSoft\database\database.properties"/>
+	<configuration-properties doc:name="Configuration properties" doc:id="da9e6046-e92b-4bc3-96df-59a671b68e78" file="D:\MuleSoft\database\database1.properties"/>
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="352ffae7-1864-400a-b3ec-405e64b79afc" file="D:\MuleSoft\database\secure-database.properties" key="a1b2c3d4e5f6-dev" />
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="7965dbda-0d35-4a18-9a6c-1290a215f764" >
+		<http:listener-connection host="${http.listener.host}" port="${http.listener.port}" readTimeout="60000"/>
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="2e400b85-3e1a-4a87-a189-b769ba6bb52f" >
+		<db:my-sql-connection host="${http.database.host}" port="${http.database.port}" user="${http.database.user}" password="${secure::http.secure.database.password}" database="${http.database.database}" />
+	</db:config>
+	<http:request-config name="HTTP_Request_config" doc:name="HTTP Request config" doc:id="28fbd1fe-74df-45e6-813d-22a2e6f99281" >
+		<http:request-connection host="${http.request.host}" port="${http.request.port}" />
+	</http:request-config>
+	<flow name="databaseFlow" doc:id="560675cd-af9b-4bc5-8b73-a7cd89c04130" >
+		<http:listener doc:name="Listener" doc:id="3e4f5ea8-9439-4b7b-b660-5661339064f9" config-ref="HTTP_Listener_config" path="${http.listener.path}"/>
+		<logger level="INFO" doc:name="Logger" doc:id="7530ec6b-d91c-4f33-8974-489ca4aace5b" message="start"/>
+		<http:request doc:name="Request" doc:id="83da90b6-f034-445c-a7e1-a4bfdb8afab3" config-ref="HTTP_Request_config" path="${http.request.path}"/>
+		<db:select doc:id="c235596b-ae71-4bee-a605-e11b2c7ddc4c" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from accounts where city = "Memphis" and state = "TN"]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="6ca44420-c48a-4c19-b06d-fad2448cca52" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="c40759c2-7a7b-4b9b-9f73-94ce9e628f4b" message="end"/>
+	</flow>
+</mule>
